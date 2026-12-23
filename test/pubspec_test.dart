@@ -64,5 +64,31 @@ void main() {
     test('has a version', () {
       expect(pubspec.version, Version(1, 0, 0, build: '+1'));
     });
+
+    test('usesSlang is false without slang', () {
+      expect(pubspec.usesSlang, isFalse);
+    });
+
+    test('usesSlang is false with only slang_build_runner', () {
+      final result = Pubspec(
+        pubspecString: pubspecString.replaceFirst(
+          'dev_dependencies:\n',
+          'dev_dependencies:\n  slang_build_runner: ^4.14.0\n',
+        ),
+      );
+      expect(result.usesSlang, isFalse);
+    });
+
+    for (final section in ['dependencies', 'dev_dependencies']) {
+      test('usesSlang is true with slang in $section', () {
+        final result = Pubspec(
+          pubspecString: pubspecString.replaceFirst(
+            '\n$section:\n',
+            '\n$section:\n  slang: ^4.14.0\n',
+          ),
+        );
+        expect(result.usesSlang, isTrue);
+      });
+    }
   });
 }

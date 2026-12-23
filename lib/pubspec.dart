@@ -17,6 +17,9 @@ class Pubspec {
   final String? msixCapabilities;
   final Version version;
 
+  /// Whether the project depends on `slang` for its translations.
+  final bool usesSlang;
+
   static late Pubspec instance;
 
   Pubspec._({
@@ -30,6 +33,7 @@ class Pubspec {
     required this.msixIconPath,
     required this.msixCapabilities,
     required this.version,
+    required this.usesSlang,
   }) {
     instance = this;
   }
@@ -61,6 +65,15 @@ class Pubspec {
       msixIconPath: builderYaml['msix_icon_path'],
       msixCapabilities: builderYaml['msix_capabilities'],
       version: Version.parse(pubspec['version']),
+      usesSlang: _hasDependency(pubspec, 'slang'),
     );
+  }
+
+  /// Whether [package] is listed under `dependencies` or `dev_dependencies`.
+  static bool _hasDependency(YamlMap pubspec, String package) {
+    return ['dependencies', 'dev_dependencies'].any((section) {
+      final YamlMap? packages = pubspec[section];
+      return packages?.containsKey(package) ?? false;
+    });
   }
 }

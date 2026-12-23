@@ -18,7 +18,16 @@ class Builder {
 
     /// Whether or not to run the build_runner command.
     required bool runBuildRunner,
+
+    /// Whether or not to generate translations with slang.
+    required bool runSlang,
   }) async {
+    // Must be before build_runner, because other generators may need to resolve
+    // code that uses the generated translations.
+    if (runSlang) {
+      await _runSlang();
+    }
+
     if (runBuildRunner) {
       await _runBuildRunner();
     }
@@ -45,6 +54,13 @@ class Builder {
     }
 
     await _validateArchiveFilenames();
+  }
+
+  /// Generates the translations with slang.
+  Future<void> _runSlang() async {
+    log.i('Running slang');
+
+    await Terminal.runCommand(command: 'dart run slang');
   }
 
   /// Runs the build_runner command.

@@ -68,6 +68,7 @@ Future<void> main(List<String> arguments) async {
   await Builder().run(
     buildPath: buildPath,
     runBuildRunner: pubspecString.contains('build_runner'),
+    runSlang: pubspec.usesSlang,
   );
 
   if (environment.runningInGithubCI) {
